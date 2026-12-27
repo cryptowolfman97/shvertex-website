@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /create-account.html
+
+Sitemap: https://shvertex.online/sitemap.xml
