@@ -66,6 +66,8 @@ body{background:radial-gradient(60vw 40vh at 0 15%,#6366f11c,transparent),radial
 dialog{background:#1a1a20cc;-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);border-color:#ffffff26;color:#f4f4f5}dialog::backdrop{background:#0009;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .dh,.df{border-color:#ffffff1a}.dh button,dialog .g{background:#ffffff14;color:#fff}
 .db a{color:#fff}dialog button:not(.g),dialog .b:not(.g),.tap{background:#f4f4f5;color:#08080a}.ph{border-color:#ffffff40}.dh button{background:#ffffff14!important;color:#fff!important}
+dialog[open]{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+dialog[open]::backdrop{animation:dim .45s ease both}@keyframes dim{from{opacity:0}}#dl{height:86svh}#dl .db{flex:1}
 </style>
 <link rel="stylesheet" href="./shv.css">
 </head>
