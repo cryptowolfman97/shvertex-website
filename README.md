@@ -1,1 +1,0 @@
-# shvertex-website
