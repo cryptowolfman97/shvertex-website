@@ -1,0 +1,18 @@
+/* One scene per app_code, on a 320x130 stage. To add an app, add one entry. */
+(()=>{const R=(x,y,w,h,f,r=4,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${a}/>`,
+C=(x,y,r,f,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${a}/>`,
+T=(x,y,s,f='#fff',z=14,a='')=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" font-weight="700" text-anchor="middle" ${a}>${s}</text>`,
+L=(d,f,a='')=>`<path d="${d}" stroke="${f}" stroke-width="3" fill="none" stroke-linecap="round" pathLength="1" ${a}/>`,
+/* A = animate: name, seconds, delay */
+A=(n,s,d,body)=>`<g class="a ${n}" style="--s:${s}s;--d:${-d}s">${body}</g>`,n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('');
+window.SHV_SCENES={
+vantage:()=>n(9,i=>A('fall',4+i%3,i*.9,i%3==2?C(18+i*35,0,11,['#e5484d','#3b82f6','#a855f7'][i/3|0],'stroke="#fff" stroke-width="3" stroke-dasharray="5 4"'):R(8+i*35,-18,24,34,'#f8fafc')+T(20+i*35,5,'♠♥♣♦'[i%4],i%2?'#e11d48':'#0f172a',17)))+A('bob',3,0,R(131,45,58,40,'#16a34a',8)+T(160,71,'+EV','#fff',17)),
+supastudio:()=>n(3,i=>A('glow',2.4,i*.4,R(120,28+i*28,80,24,['#34d399','#38bdf8','#6366f1'][i],11)+C(133,40+i*28,3,'#fff')))+n(4,i=>A('inr',3,i*.75,R(10,24+i*27,50,13,['#fbbf24','#f472b6','#34d399','#38bdf8'][i])))+n(3,i=>A('outr',3,i,R(210,34+i*27,56,13,'#94a3b8')))+T(160,18,'SELECT * FROM apps;','#6ee7b7',12,'class="a type" style="--s:5s"'),
+omnischema:()=>L('M70 35H160V65H250','#38bdf8','class="a draw" style="--s:4s"')+L('M70 100H160V65','#f472b6','class="a draw" style="--s:4s;--d:-.6s"')+[[25,22,'#f59e0b'],[25,87,'#ec4899'],[132,52,'#8b5cf6'],[232,52,'#10b981']].map((b,i)=>A('pop',4,i*.5,R(b[0],b[1],56,26,b[2],7))).join('')+A('draft',5,0,T(95,75,'✏️','#fff',22)),
+githubstudio:()=>L('M15 65H305','#a78bfa')+L('M50 65C90 65 80 25 120 25H190C230 25 220 65 260 65','#34d399','class="a draw" style="--s:4s"')+L('M90 65C130 65 120 105 160 105H220C260 105 245 65 285 65','#f97316','class="a draw" style="--s:4s;--d:-1s"')+[[50,65],[120,25],[190,25],[160,105],[220,105],[285,65]].map(([x,y],i)=>A('pop',3,i*.4,C(x,y,9,['#a78bfa','#34d399','#34d399','#f97316','#f97316','#38bdf8'][i],'stroke="#fff" stroke-width="2"'))).join('')+A('run',3,0,C(15,65,5,'#fff')),
+simplibudget:()=>n(5,i=>A('drop',2.5,i*.5,C(70,18,10,'#fbbf24')+T(70,22,'$','#78350f',11)))+R(45,70,50,45,'#0ea5e9',12,'opacity=".85"')+n(5,i=>A('rise',3,i*.3,R(135+i*30,30+[40,20,55,5,30][i],18,85-[40,20,55,5,30][i],['#f43f5e','#f97316','#eab308','#22c55e','#06b6d4'][i]))),
+shvdownloader:()=>n(6,i=>A('fall',3.5,i*.6,R(30+i*48,-16,28,28,['#ef4444','#a855f7','#22c55e','#f59e0b','#3b82f6','#ec4899'][i],7)+T(44+i*48,4,['▶','♪','▣','▶','♫','⬇'][i])))+R(30,108,260,10,'#1e293b',5)+A('fill',3,0,R(30,108,260,10,'#22d3ee',5)),
+interstellarcalc:()=>n(22,i=>A('glow',2+i%3,i*.3,C(i*53%310+5,i*37%120+5,1.5,'#fff')))+C(160,65,24,'#f59e0b')+[['π','#38bdf8',48],['∑','#f472b6',48],['√','#4ade80',48]].map((p,i)=>A('orbit',6+i*2,i*2,C(160,65-p[2]+i*4,12,p[1])+T(160,70-p[2]+i*4,p[0],'#000'))).join(''),
+universalconverter:()=>[['$','#22c55e'],['€','#3b82f6'],['£','#a855f7'],['¥','#ef4444'],['₿','#f59e0b']].map((c,i)=>A('flip',3,i*.5,C(40+i*60,40,22,c[1])+T(40+i*60,47,c[0],'#fff',20))).join('')+n(3,i=>A('bob',2.5,i*.6,R(20+i*100,82,80,30,'#1e293b',8)+T(60+i*100,102,['km ⇄ mi','kg ⇄ lb','°C ⇄ °F'][i],['#67e8f9','#f9a8d4','#fde047'][i],12))),
+omnicortex:()=>n(3,i=>C(160,65,20+i*20,'none','stroke="#10b981" opacity=".5"'))+A('orbit',3,0,L('M160 65V5','#4ade80'))+[[200,40,'#ef4444'],[125,90,'#f59e0b'],[115,35,'#38bdf8'],[210,95,'#ef4444']].map((b,i)=>A('glow',2,i*.5,C(b[0],b[1],5,b[2]))).join('')+A('bob',3,0,T(160,75,'🛡️','#fff',28))+n(6,i=>A('fall',3,i*.5,T([20,45,70,250,275,300][i],0,'1 0','#22c55e',11)))};
+})();

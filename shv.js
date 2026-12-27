@@ -1,0 +1,12 @@
+(()=>{const here=location.pathname.split('/').pop()||'index.html';
+const L=[['index.html','Home'],['products.html','Products'],['account.html','Account'],['future-products.html','Future'],['index.html#contact','Contact'],['https://wa.me/94771363462','WhatsApp']];
+document.querySelectorAll('#mmenu,#mm').forEach(e=>e.remove());
+const n=document.createElement('nav');n.className='shvn';
+n.innerHTML='<a class="lg" href="index.html"><img src="./assets/site/shvertex-submark.png" alt="" onerror="this.remove()">SH Vertex Tech</a><button type="button" aria-expanded="false" aria-controls="mmenu">Menu</button><div class="ls" id="mmenu">'+L.map(([h,t])=>`<a href="${h}"${h===here?' aria-current="page"':''}>${t}</a>`).join('')+'</div>';
+const old=document.querySelector('nav');old?old.replaceWith(n):document.body.prepend(n);
+const b=n.querySelector('button'),m=n.querySelector('.ls'),set=o=>{m.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'Close':'Menu'};
+b.onclick=()=>set(!m.classList.contains('open'));
+document.addEventListener('pointerdown',e=>{if(!n.contains(e.target))set(false)});
+m.onclick=e=>{if(e.target.closest('a'))set(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+addEventListener('scroll',()=>set(false),{passive:true});addEventListener('pageshow',()=>set(false));})();

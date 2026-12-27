@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | SH Vertex Tech</title>
+<link rel="icon" type="image/png" href="./assets/site/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#010a07;color:#e4f8ee;font:16px/1.6 Figtree,sans-serif;padding:20px}main{max-width:900px;margin:auto}#login-screen{max-width:420px;margin:auto}
+*{-webkit-tap-highlight-color:transparent}textarea,select,input[type=number]{display:block;width:100%;margin:6px 0 10px;padding:12px;border-radius:12px;border:1px solid #7ee0b455;background:#072017;color:inherit;font:inherit}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0}#tabs button,button.g{background:#072017;color:#e4f8ee;white-space:nowrap}#tabs button[aria-current]{background:#7ee0b4;color:#010a07}
+.row{background:#072017;border:1px solid #7ee0b422;border-radius:14px;padding:14px;margin:10px 0;overflow-wrap:anywhere}.row img{width:44px;height:44px;border-radius:10px;float:left;margin-right:12px}.row div{clear:both;display:flex;gap:8px;flex-wrap:wrap}
+.ck{display:flex;gap:10px;align-items:center;padding:6px 0}dialog{width:min(640px,100%);max-height:90svh;background:#010a07;color:inherit;border:1px solid #7ee0b455;border-radius:16px}dialog::backdrop{background:#000c}h1,h3{font-family:Unbounded,sans-serif;line-height:1.3}[hidden]{display:none!important}a{color:#7ee0b4}
+input:not([type=color]){display:block;width:100%;margin:10px 0;padding:13px;border-radius:12px;border:1px solid #7ee0b455;background:#072017;color:inherit;font:inherit}
+button{background:#7ee0b4;color:#010a07;border:0;border-radius:99px;padding:11px 22px;margin-top:8px;font:600 15px Figtree,sans-serif;cursor:pointer}button:disabled{opacity:.4}input[type=color]{width:56px;height:36px;background:none;border:0}
+nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<form id="login-screen" onsubmit="event.preventDefault();doLogin()">
+<h1>SH Vertex Admin</h1>
+<input id="adminEmail" type="email" placeholder="Email" autocomplete="username">
+<input id="adminPass" type="password" placeholder="Password" autocomplete="current-password">
+<p id="loginErr" hidden></p>
+<button>Sign in</button>
+</form>
+<main id="panel" hidden>
+<nav><a href="index.html" target="_blank">View site</a><a href="account.html" target="_blank">Account</a><button type="button" onclick="doLogout()">Sign out</button></nav>
+<p id="adminTag"></p>
+<div id="tabs"></div>
+<p id="msg" role="status"></p>
+<div id="view"></div>
+<dialog id="ed"></dialog>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./shv-supabase-config.js"></script>
+<script>
+const CFG=window.SHV_SUPABASE,ADMIN='ceo.shvertex@gmail.com',$=i=>document.getElementById(i);
+let sb=null;
+const client=()=>sb||(sb=window.supabase.createClient(CFG.url,CFG.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}));
+function enter(user){$('login-screen').hidden=true;$('panel').hidden=false;$('adminTag').textContent=user.email;show('Apps')}
+async function doLogin(){
+  const email=$('adminEmail').value.trim(),password=$('adminPass').value,err=$('loginErr');
+  const fail=m=>{err.textContent=m;err.hidden=false};
+  if(!email||!password)return fail('Enter email and password.');
+  try{
+    const{data,error}=await client().auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(data.user.email.toLowerCase()!==ADMIN){await sb.auth.signOut();throw new Error('Access denied. This panel is restricted.')}
+    err.hidden=true;enter(data.user);
+  }catch(e){fail('Login failed: '+e.message)}
+}
+async function doLogout(){if(sb)await sb.auth.signOut();location.reload()}
+</script>
+<script>
+const say=m=>$('msg').textContent=m;
+const h=(tag,text,props)=>Object.assign(document.createElement(tag),text!=null?{textContent:text}:{},props);
+const btn=(t,fn,cls='')=>h('button',t,{type:'button',className:cls,onclick:fn});
+/* Every write asks for the changed rows back: row level security can otherwise fail silently. */
+async function run(q){const{data,error}=await q.select();if(error)return say('Not saved: '+error.message),false;if(!data.length)return say('Nothing changed. Run admin_policies.sql in Supabase.'),false;say('Saved.');return true}
+const sure=async(text,q,tab)=>{const d=$('ed');d.textContent='';d.append(h('p',text),btn('Confirm',async()=>{d.close();if(await run(q()))show(tab,true)}),' ',btn('Cancel',()=>d.close(),'g'));d.showModal()};
+function form(title,fields,row,save){const d=$('ed'),f={};d.textContent='';d.append(h('h3',title));
+for(const[k,label,type,opts]of fields){const l=h('label',label);let i;
+if(type==='area'||type==='lines'||type==='json')i=h('textarea',null,{rows:4});else if(type==='select'){i=h('select');opts.forEach(o=>i.add(new Option(o,o)))}else i=h('input',null,{type:type||'text'});
+if(type==='checkbox'){l.className='ck';i.checked=!!row[k];l.prepend(i);d.append(l)}else{const v=row[k];i.value=type==='json'?JSON.stringify(v??[],null,1):type==='lines'&&Array.isArray(v)?v.join('\n'):v??(opts?opts[0]:'');l.append(i);d.append(l)}f[k]=[i,type]}
+const err=h('p');d.append(err,btn('Save',async()=>{const o={};try{for(const[k,[i,type]]of Object.entries(f))o[k]=type==='checkbox'?i.checked:type==='number'?Number(i.value||0):type==='json'?JSON.parse(i.value):type==='lines'?i.value.split('\n').map(x=>x.trim()).filter(Boolean):i.value}catch(e){return err.textContent='Pricing is not valid JSON.'}
+if(await save(o))d.close();else err.textContent=$('msg').textContent}),' ',btn('Cancel',()=>d.close(),'g'));d.showModal()}
+const APP=[['name','Name'],['tagline','Tagline'],['category','Category'],['description','Description','area'],['features','Features, one per line','lines'],['icon_url','Icon link'],['screenshots','Screenshot links, comma separated','area'],['app_code','App code'],['package_name','Package name'],['version','Version'],['version_code','Version code','number'],['min_version_code','Minimum version code','number'],['apk_url','APK link'],['apk_sha256','APK SHA-256'],['apk_size','APK size in bytes','number'],['release_notes','Release notes','area'],['access_model','Access model','select',['paid','free','free_with_pro']],['trial_hours_pro','Pro trial hours','number'],['trial_hours_ultra','Ultra trial hours','number'],['pricing','Pricing (JSON)','json'],['is_published','Published','checkbox'],['is_featured','Featured','checkbox'],['has_update','Show “New update”','checkbox'],['is_under_maintenance','Under maintenance','checkbox'],['requires_license','Requires licence','checkbox'],['sync_to_website','Sync to website','checkbox']];
+const by=(t,k,v)=>sb.from(t).update(v).eq(k[0],k[1]);
+const info=(r,keys)=>keys.filter(k=>r[k]!=null&&r[k]!=='').map(k=>k.replace(/_/g,' ')+': '+(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])).join(' · ');
+function card(title,sub,...buttons){const c=h('article',null,{className:'row'}),b=h('div');b.append(...buttons);c.append(h('strong',title),h('p',sub),b);return c}
+let users={};const who=id=>users[id]||id||'';
+const TABS={
+Apps:{table:'apps',order:'sort_order',asc:true,draw(r,i,all){const move=async d=>{const a=[...all],j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];for(let n=0;n<a.length;n++)if(a[n].sort_order!==n&&!await run(by('apps',['id',a[n].id],{sort_order:n})))return;show('Apps',true)};
+const c=card(r.name,info(r,['version','app_code','category'])+(r.is_published?' · Published':' · Hidden'),
+btn('Edit',()=>editApp(r)),btn(r.is_published?'Unpublish':'Publish',async()=>{if(await run(by('apps',['id',r.id],{is_published:!r.is_published})))show('Apps',true)},'g'),
+btn('Up',()=>move(-1),'g'),btn('Down',()=>move(1),'g'),btn('Delete',()=>sure('Delete '+r.name+'? This cannot be undone.',()=>sb.from('apps').delete().eq('id',r.id),'Apps'),'g'));
+if(/^https:/.test(r.icon_url||'')){let u=new URL(r.icon_url);if(u.hostname.endsWith('dropbox.com')){u.searchParams.delete('dl');u.searchParams.set('raw','1')}c.prepend(h('img',null,{src:u.href,alt:''}))}return c},add:()=>editApp({})},
+Requests:{table:'shv_requests',order:'created_at',draw:r=>card(who(r.user_id),info(r,['app_code','kind','tier','term_code','device_code','payment_method','payment_ref','message','status','handled_note','created_at']),
+btn('Update status',()=>form('Request',[['status','Status','select',['new','in_review','approved','rejected','cancelled']],['handled_note','Note','area']],r,async o=>{const ok=await run(by('shv_requests',['id',r.id],{...o,handled_at:new Date().toISOString()}));if(ok)show('Requests',true);return ok})))},
+Enquiries:{table:'client_requests',order:'created_at',draw:r=>card(r.name,info(r,['email','whatsapp','category','description','created_at']),btn('Delete',()=>sure('Delete this enquiry?',()=>sb.from('client_requests').delete().eq('id',r.id),'Enquiries'),'g'))},
+Customers:{table:'profiles',order:'created_at',draw:r=>card(r.display_name||r.email||r.id,info(r,['email','plan','account_status','created_at']),btn('Edit',()=>form('Customer',[['display_name','Name'],['account_status','Account status']],r,async o=>{const ok=await run(by('profiles',['id',r.id],o));if(ok)show('Customers',true);return ok})))},
+Licences:{table:'shv_certs',order:'issued_at',draw:r=>card(who(r.user_id),info(r,['app_code','tier','term_code','status','device_code','issued_at','expires_at','payment_ref','note']))},
+Trials:{table:'shv_trials',order:'started_at',draw:r=>{const set=async ms=>{if(await run(by('shv_trials',['id',r.id],{ends_at:new Date(ms).toISOString()})))show('Trials',true)};return card(who(r.user_id),info(r,['app_code','tier','kind','started_at','ends_at']),
+btn('Add 24 hours',()=>set(Math.max(Date.now(),Date.parse(r.ends_at))+864e5)),btn('End now',()=>set(Date.now()),'g'),btn('Reset',()=>sure('Reset this trial?',()=>sb.from('shv_trials').delete().eq('id',r.id),'Trials'),'g'))}},
+Prices:{table:'shv_plans',order:'app_code',asc:true,note:'Apps and the website show new prices after you publish the storefront in SLACKLINE.',draw:r=>card(r.app_code+' '+r.tier+' '+r.term_code,info(r,['prices'])+(r.active?' · Active':' · Off'),btn('Edit',()=>{const p=r.prices||{};form('Price',[['usd','USD','number'],['lkr','LKR','number'],['active','Active','checkbox']],{usd:p.USD,lkr:p.LKR,active:r.active},async o=>{if(!(o.usd>0&&o.lkr>0))return say('Both prices must be above 0.'),false;const ok=await run(by('shv_plans',['id',r.id],{active:o.active,prices:{...p,USD:o.usd,LKR:o.lkr}}));if(ok)show('Prices',true);return ok})}))},
+Colours:{}};
+function editApp(r){form(r.id?'Edit '+r.name:'New app',APP,r,async o=>{if(!o.name.trim())return say('Enter a name.'),false;for(const k of['app_code','package_name'])o[k]=o[k]||null;const ok=await run(r.id?by('apps',['id',r.id],o):sb.from('apps').insert(o));if(ok)show('Apps',true);return ok})}
+async function colours(v){const[a,c]=await Promise.all([sb.from('apps').select('app_code,name').order('sort_order'),sb.from('site_settings').select('value').eq('key','anim_colors').maybeSingle()]);if(a.error||c.error)return say((a.error||c.error).message);let val={};try{val=JSON.parse(c.data.value)}catch(e){}
+const inputs=[['default','All other apps'],...a.data.filter(x=>x.app_code).map(x=>[x.app_code,x.name])].map(([k,name])=>{const l=h('label',name,{className:'ck'}),i=h('input',null,{type:'color',value:val[k]||val.default||'#7ee0b4'});i.oninput=()=>val[k]=i.value;l.prepend(i);v.append(l);return i});
+v.append(btn('Save colours',()=>run(sb.from('site_settings').upsert({key:'anim_colors',value:JSON.stringify(val),updated_at:new Date().toISOString()},{onConflict:'key'}))))}
+let seq=0;
+async function show(name,keep){const me=++seq,T=TABS[name],v=$('view');$('tabs').replaceChildren(...Object.keys(TABS).map(k=>{const b=btn(k,()=>show(k));if(k===name)b.setAttribute('aria-current','page');return b}));
+if(!keep)say('Loading…');v.textContent='';if(name==='Colours'){say('');return colours(v)}
+const[res,pr]=await Promise.all([sb.from(T.table).select('*').order(T.order,{ascending:!!T.asc}),sb.from('profiles').select('id,email,display_name')]);if(me!==seq)return;
+users=Object.fromEntries((pr.data||[]).map(u=>[u.id,u.display_name||u.email]));if(res.error)return say('Could not load: '+res.error.message);if(!keep)say(T.note||'');
+if(T.add)v.append(btn('Add app',T.add));const list=h('div');const q=h('input',null,{placeholder:'Search',oninput:()=>[...list.children].forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q.value.toLowerCase()))});
+list.append(...res.data.map((r,i)=>T.draw(r,i,res.data)));v.append(q,list);if(!res.data.length)list.append(h('p','Nothing here yet. If you expected data, run admin_policies.sql.'))}
+</script>
+<script>
+(async()=>{try{const{data}=await client().auth.getSession();if(!data.session)return;
+if(data.session.user.email.toLowerCase()!==ADMIN){await sb.auth.signOut();return}
+enter(data.session.user)}catch(e){}})();
+</script>
+</body>
+</html>
